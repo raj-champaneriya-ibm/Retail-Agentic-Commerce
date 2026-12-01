@@ -27,6 +27,9 @@ jobs:
       - name: Run Ruff formatting check
         run: ruff format --check src/merchant/ src/payment/ src/apps_sdk/ tests/
 
+      - name: Run comment ratchet
+        run: python .github/scripts/check_comments.py
+
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest

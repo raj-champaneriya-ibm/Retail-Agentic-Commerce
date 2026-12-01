@@ -13,8 +13,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""FastAPI dependency injection utilities for PSP API security."""
-
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, status
@@ -22,7 +20,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.payment.config import PaymentSettings, get_payment_settings
 
-# Optional bearer token scheme (auto_error=False allows X-API-Key fallback)
 psp_bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -33,24 +30,6 @@ def verify_psp_api_key(
     ] = None,
     x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
 ) -> str:
-    """Verify PSP API key from Authorization header or X-API-Key header.
-
-    Supports two authentication methods:
-    1. Authorization: Bearer <PSP_API_KEY>
-    2. X-API-Key: <PSP_API_KEY>
-
-    Args:
-        settings: Payment settings containing the valid PSP API key.
-        bearer_credentials: Optional Bearer token from Authorization header.
-        x_api_key: Optional API key from X-API-Key header.
-
-    Returns:
-        The validated PSP API key.
-
-    Raises:
-        HTTPException: 401 if no API key provided, 403 if invalid.
-    """
-    # Extract API key from either source
     api_key: str | None = None
 
     if bearer_credentials is not None:
@@ -58,7 +37,6 @@ def verify_psp_api_key(
     elif x_api_key is not None:
         api_key = x_api_key
 
-    # No API key provided
     if api_key is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -70,9 +48,7 @@ def verify_psp_api_key(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Validate API key against configured value
     if not settings.psp_api_key:
-        # No API key configured - reject all requests in production
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={

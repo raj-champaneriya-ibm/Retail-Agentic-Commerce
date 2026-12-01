@@ -13,8 +13,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""SQLModel database models for the PSP (Payment Service Provider)."""
-
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import ClassVar
@@ -23,39 +21,20 @@ from sqlmodel import Field, SQLModel
 
 
 def _utc_now() -> datetime:
-    """Return current UTC datetime."""
     return datetime.now(UTC)
 
 
 class VaultTokenStatus(StrEnum):
-    """Vault token status values."""
-
     ACTIVE = "active"
     CONSUMED = "consumed"
 
 
 class PaymentIntentStatus(StrEnum):
-    """Payment intent status values."""
-
     PENDING = "pending"
     COMPLETED = "completed"
 
 
 class VaultToken(SQLModel, table=True):
-    """Vault token model for delegated payment methods.
-
-    Attributes:
-        id: Unique vault token identifier (e.g., "vt_a1b2c3d4e5f6")
-        idempotency_key: The idempotency key used to create this token
-        payment_method_json: JSON string of payment method details
-        allowance_json: JSON string of allowance constraints
-        billing_address_json: JSON string of billing address (optional)
-        risk_signals_json: JSON string of risk signals array
-        status: Current vault token status (active/consumed)
-        metadata_json: JSON string of additional metadata
-        created_at: Token creation timestamp
-    """
-
     __tablename__: ClassVar[str] = "vault_token"  # type: ignore[assignment]
 
     id: str = Field(primary_key=True)
@@ -70,18 +49,6 @@ class VaultToken(SQLModel, table=True):
 
 
 class PaymentIntent(SQLModel, table=True):
-    """Payment intent model for processing payments.
-
-    Attributes:
-        id: Unique payment intent identifier (e.g., "pi_x1y2z3w4v5u6")
-        vault_token_id: Reference to the vault token used
-        amount: Payment amount in minor units (cents)
-        currency: ISO 4217 currency code (lowercase)
-        status: Current payment intent status
-        created_at: Intent creation timestamp
-        completed_at: Payment completion timestamp (optional)
-    """
-
     __tablename__: ClassVar[str] = "payment_intent"  # type: ignore[assignment]
 
     id: str = Field(primary_key=True)
@@ -94,16 +61,6 @@ class PaymentIntent(SQLModel, table=True):
 
 
 class IdempotencyRecord(SQLModel, table=True):
-    """Idempotency record for ensuring request idempotency.
-
-    Attributes:
-        idempotency_key: The unique idempotency key (primary key)
-        request_hash: SHA-256 hash of the request (method:path:body)
-        response_status: HTTP status code of the cached response
-        response_body_json: JSON string of the cached response body
-        created_at: Record creation timestamp
-    """
-
     __tablename__: ClassVar[str] = "idempotency_store"  # type: ignore[assignment]
 
     idempotency_key: str = Field(primary_key=True)

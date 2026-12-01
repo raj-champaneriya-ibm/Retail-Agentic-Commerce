@@ -13,8 +13,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Database module for the PSP service."""
-
 from src.payment.db.database import (
     get_engine,
     get_session,

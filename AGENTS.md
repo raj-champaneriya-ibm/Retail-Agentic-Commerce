@@ -119,6 +119,10 @@ Trigger: **"setup"** or **"install"** - launches the full Docker deployment with
 
 Trigger: dependency vulnerability, CVE, BDSA, GHSA, OSV, Dependabot, Black Duck, Snyk, npm, PyPI, or package advisory remediation. See `skills/cve-remediation/SKILL.md`.
 
+### Delete Comment Skill
+
+Trigger: **"/delete-comment"** or a request to audit or delete code comments. See `skills/delete-comment/SKILL.md`. Paths listed in `.github/comment-baseline.json` ban new comments and docstrings (ADR `docs/adr/0001-no-code-comments.md`); record decisions in `docs/adr/` instead.
+
 ## Project Overview
 
 Agentic Commerce Protocol (ACP) reference implementation:
@@ -241,6 +245,7 @@ Backend:
 ```bash
 ruff check src/ tests/
 ruff format --check src/ tests/
+python .github/scripts/check_comments.py
 pyright src/
 pytest tests/ -v
 ```

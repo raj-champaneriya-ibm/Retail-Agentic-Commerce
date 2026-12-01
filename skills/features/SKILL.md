@@ -32,6 +32,7 @@ Run these commands from the repo root before committing backend-related changes:
 ```bash
 uv run ruff check src/merchant/ src/payment/ src/apps_sdk/ tests/
 uv run ruff format --check src/merchant/ src/payment/ src/apps_sdk/ tests/
+uv run python .github/scripts/check_comments.py
 uv run pyright src/merchant/ src/payment/ src/apps_sdk/
 uv run pytest tests/ -v --tb=short
 ```

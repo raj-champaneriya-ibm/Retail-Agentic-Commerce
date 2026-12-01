@@ -82,6 +82,9 @@ dmypy.json
 # Pyright
 .pyright/
 
+# Jython cache
+.jython_cache/
+
 # Ruff
 .ruff_cache/
 
