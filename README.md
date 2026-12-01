@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![Node.js 18+](https://img.shields.io/badge/node-18+-green.svg)](https://nodejs.org/)
+[![Node.js 20.9+](https://img.shields.io/badge/node-20.9+-green.svg)](https://nodejs.org/)
 
 <div align="center">
 
@@ -21,7 +21,7 @@ A reference implementation of the Agentic Commerce Protocol (ACP) and Universal 
 - Merchant API (ACP + UCP discovery/A2A)
 - PSP service for delegated payment flows
 - Apps SDK MCP server + widget
-- NAT agents for promotion, recommendations, search, and post-purchase messaging
+- Commerce agents for promotion, recommendations, search, and post-purchase messaging using LangChain and LangGraph
 - Demo UI with protocol and agent activity panels
 
 ## Architecture (Default Deployment)
@@ -76,7 +76,7 @@ flowchart TB
         end
     end
 
-    subgraph Agents["NAT Agents"]
+    subgraph Agents["Commerce Agents"]
         PROMO["🎯 Promotion Agent<br/>(Port 8002)"]
         POST["📨 Post-Purchase Agent<br/>(Port 8003)"]
         RECS["🔍 Recommendation Agent<br/>(Port 8004)"]
@@ -84,8 +84,8 @@ flowchart TB
     end
 
     subgraph NIMs["NVIDIA NIMs"]
-        LLM["🧠 Nemotron Nano LLM<br/>(Port 8010)"]
-        EMBED["📐 NV-EmbedQA-E5<br/>(Port 8011)"]
+        LLM["🧠 Nemotron 3.5 Lightning LLM<br/>(Port 8010)"]
+        EMBED["📐 Nemotron 3.5 Embed 1B<br/>(Port 8011)"]
     end
 
     subgraph Data["Data Stores"]
@@ -127,7 +127,7 @@ flowchart TB
     SEARCH --> MILVUS
 ```
 
-## Quick Start (Cursor, Codex, Claude Code)
+## Quick Start (Codex, Claude Code)
 
 This is the recommended path. It does not require local NIM containers.
 
@@ -135,7 +135,7 @@ This is the recommended path. It does not require local NIM containers.
 
 - Python 3.12+
 - [uv](https://astral.sh/uv) package manager
-- [Node.js 18+](https://nodejs.org/en/download) and [pnpm](https://pnpm.io/)
+- [Node.js 20.9+](https://nodejs.org/en/download) and [pnpm](https://pnpm.io/)
 - Docker 24+ and Docker Compose v2
 - NVIDIA API key ([create one](https://build.nvidia.com/settings/api-keys))
 
@@ -153,7 +153,7 @@ Update `.env`:
 NVIDIA_API_KEY=nvapi-xxx
 ```
 
-On Cursor, Codex or Claude Code simply run: `/setup`
+In Codex or Claude Code, simply run: `/setup`
 
 ## Manual Deployment Options
 
@@ -174,8 +174,8 @@ Local NIM deployment requires NVIDIA GPUs to host the inference models. The foll
 
 | Model | Purpose | Minimum GPU | Recommended GPU |
 |-------|---------|-------------|-----------------|
-| [Nemotron-Nano-30B-A3B](https://build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b) | LLM — prompt planning, recommendations, search, promotions | 1× A100 (80 GB) | 1× H100 (80 GB) |
-| [NV-EmbedQA-E5-v5](https://build.nvidia.com/nvidia/nv-embedqa-e5-v5) | Embedding — semantic search and product retrieval | 1× A100 (80 GB) | 1× H100 (80 GB) |
+| [Nemotron-3.5-Lightning-30B-A3B](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) | LLM — prompt planning, recommendations, search, promotions | 1× A100 (80 GB) | 1× H100 (80 GB) |
+| [Nemotron-3.5-Embed-1B](https://build.nvidia.com/nvidia/nemotron-3_5-embed-1b/modelcard) | Embedding — semantic search and product retrieval | 1× A100 (80 GB) | 1× H100 (80 GB) |
 
 **Total:** 2× A100 (80 GB) minimum, 2× H100 (80 GB) recommended for best performance.
 
@@ -194,7 +194,7 @@ src/
 ├── merchant/      # Merchant API (FastAPI)
 ├── payment/       # PSP service (FastAPI)
 ├── apps_sdk/      # MCP server + widget
-├── agents/        # NAT agents and configs
+├── agents/        # Commerce agents and model profiles
 └── ui/            # Next.js demo UI
 
 deploy/
@@ -221,6 +221,6 @@ docs/
 
 ## License
 
-GOVERNING TERMS: The Blueprint scripts are governed by Apache License, Version 2.0, and enables use of separate open source and proprietary software governed by their respective licenses: [Nemotron-Nano-V3](https://catalog.ngc.nvidia.com/orgs/nim/teams/nvidia/containers/nemotron-3-nano?version=1.7.0), (ii) MIT license for [NV-EmbedQA-E5-v5](https://build.nvidia.com/nvidia/nv-embedqa-e5-v5). The sample data is governed by the [NVIDIA Data License for Retail Agentic Commerce](/LICENSE-assets.txt).
+GOVERNING TERMS: The Blueprint scripts are governed by Apache License, Version 2.0. The models are governed by their respective terms for [Nemotron-3.5-Lightning-30B-A3B](https://catalog.ngc.nvidia.com/orgs/nim/teams/nvidia/containers/nemotron-3.5-lightning-30b-a3b) and [Nemotron-3.5-Embed-1B (OpenMDW-1.1)](https://build.nvidia.com/nvidia/nemotron-3_5-embed-1b/modelcard). The sample data is governed by the [NVIDIA Data License for Retail Agentic Commerce](/LICENSE-assets.txt).
 
 This project will download and install additional third-party open source software projects. Review the license terms of these open source projects before use, found in [License-3rd-party.txt](/LICENSE-3rd-party.txt).

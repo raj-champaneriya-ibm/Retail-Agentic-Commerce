@@ -93,6 +93,7 @@ services:
     expose:
       - "2091"
     environment:
+      - DEBUG=false
       - MERCHANT_API_URL=http://merchant:8000
       - PSP_API_URL=http://psp:8001
       - RECOMMENDATION_AGENT_URL=http://recommendation-agent:8004
@@ -115,6 +116,7 @@ services:
       # Server-side URLs (internal Docker network) - used by proxy routes
       - MERCHANT_API_URL=http://merchant:8000
       - PSP_API_URL=http://psp:8001
+      - POST_PURCHASE_AGENT_URL=http://post-purchase-agent:8003
       - PHOENIX_API_URL=${PHOENIX_API_URL:-http://phoenix:6006}
       - NEXT_PUBLIC_UCP_PLATFORM_PROFILE_URL=${NEXT_PUBLIC_UCP_PLATFORM_PROFILE_URL:-http://merchant:8000/.well-known/ucp}
       # Server-side API keys (NOT exposed to browser) - used by proxy routes
@@ -128,7 +130,7 @@ services:
     restart: unless-stopped
 
   # =============================================================================
-  # NAT AGENTS (all share the same base image)
+  # COMMERCE AGENTS (all share the same base image)
   # =============================================================================
 
   # Promotion Agent (Port 8002) - Builds the shared agent image
@@ -136,19 +138,25 @@ services:
     build:
       context: .
       dockerfile: src/agents/Dockerfile
-    image: nat-agents:latest
-    container_name: nat-promotion-agent
-    command: nat serve --config_file configs/promotion.yml --host 0.0.0.0 --port 8002
+    image: commerce-agents:latest
+    container_name: commerce-promotion-agent
+    command: python -m commerce_agents promotion --host 0.0.0.0 --port 8002
     expose:
       - "8002"
     environment:
       - NVIDIA_API_KEY=${NVIDIA_API_KEY}
       - PHOENIX_ENDPOINT=http://phoenix:6006/v1/traces
       # NIM Configuration - defaults to public NVIDIA API endpoints
-      # For local NIM: set NIM_LLM_BASE_URL=http://nemotron-nano:8000/v1
-      #                    NIM_LLM_MODEL_NAME=nvidia/nemotron-3-nano
+      # For local NIM: set NIM_LLM_BASE_URL=http://nemotron-lightning:8000/v1
+      #                    NIM_LLM_MODEL_NAME=nvidia/nemotron-3.5-lightning
       - NIM_LLM_BASE_URL=${NIM_LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3-nano-30b-a3b}
+      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3.5-lightning-30b-a3b}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
     networks:
       - acp-network
       - acp-infra-network
@@ -156,9 +164,9 @@ services:
 
   # Post-Purchase Agent (Port 8003) - Uses shared image
   post-purchase-agent:
-    image: nat-agents:latest
-    container_name: nat-post-purchase-agent
-    command: nat serve --config_file configs/post-purchase.yml --host 0.0.0.0 --port 8003
+    image: commerce-agents:latest
+    container_name: commerce-post-purchase-agent
+    command: python -m commerce_agents post-purchase --host 0.0.0.0 --port 8003
     expose:
       - "8003"
     environment:
@@ -166,7 +174,13 @@ services:
       - PHOENIX_ENDPOINT=http://phoenix:6006/v1/traces
       # NIM Configuration
       - NIM_LLM_BASE_URL=${NIM_LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3-nano-30b-a3b}
+      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3.5-lightning-30b-a3b}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
     depends_on:
       promotion-agent:
         condition: service_started
@@ -177,9 +191,9 @@ services:
 
   # Recommendation Agent (Port 8004) - Uses shared image, requires Milvus
   recommendation-agent:
-    image: nat-agents:latest
-    container_name: nat-recommendation-agent
-    command: nat serve --config_file configs/recommendation.yml --host 0.0.0.0 --port 8004
+    image: commerce-agents:latest
+    container_name: commerce-recommendation-agent
+    command: python -m commerce_agents recommendation --host 0.0.0.0 --port 8004
     expose:
       - "8004"
     environment:
@@ -188,9 +202,15 @@ services:
       - PHOENIX_ENDPOINT=http://phoenix:6006/v1/traces
       # NIM Configuration (LLM and Embeddings)
       - NIM_LLM_BASE_URL=${NIM_LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3-nano-30b-a3b}
+      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3.5-lightning-30b-a3b}
       - NIM_EMBED_BASE_URL=${NIM_EMBED_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nv-embedqa-e5-v5}
+      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nemotron-3.5-embed-1b}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
     depends_on:
       promotion-agent:
         condition: service_started
@@ -201,9 +221,9 @@ services:
 
   # Search Agent (Port 8005) - Uses shared image, requires Milvus for RAG
   search-agent:
-    image: nat-agents:latest
-    container_name: nat-search-agent
-    command: nat serve --config_file configs/search.yml --host 0.0.0.0 --port 8005
+    image: commerce-agents:latest
+    container_name: commerce-search-agent
+    command: python -m commerce_agents search --host 0.0.0.0 --port 8005
     expose:
       - "8005"
     environment:
@@ -212,9 +232,15 @@ services:
       - PHOENIX_ENDPOINT=http://phoenix:6006/v1/traces
       # NIM Configuration (LLM and Embeddings)
       - NIM_LLM_BASE_URL=${NIM_LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3-nano-30b-a3b}
+      - NIM_LLM_MODEL_NAME=${NIM_LLM_MODEL_NAME:-nvidia/nemotron-3.5-lightning-30b-a3b}
       - NIM_EMBED_BASE_URL=${NIM_EMBED_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nv-embedqa-e5-v5}
+      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nemotron-3.5-embed-1b}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
     depends_on:
       promotion-agent:
         condition: service_started
@@ -230,16 +256,19 @@ services:
   # Milvus Seeder - Seeds product catalog embeddings into Milvus
   # Runs once on startup, skips if already seeded
   milvus-seeder:
-    image: nat-agents:latest
+    image: commerce-agents:latest
     container_name: milvus-seeder
     command: python scripts/seed_milvus.py
     environment:
       - NVIDIA_API_KEY=${NVIDIA_API_KEY}
       - MILVUS_URI=http://milvus-standalone:19530
       # NIM Embedding Configuration - defaults to public NVIDIA API endpoint
-      # For local NIM: set NIM_EMBED_BASE_URL=http://embedqa:8000/v1
+      # For local NIM, use http://embedqa:8000/v1 and nvidia/Nemotron-3.5-Embed-1B-BF16
       - NIM_EMBED_BASE_URL=${NIM_EMBED_BASE_URL:-https://integrate.api.nvidia.com/v1}
-      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nv-embedqa-e5-v5}
+      - NIM_EMBED_MODEL_NAME=${NIM_EMBED_MODEL_NAME:-nvidia/nemotron-3.5-embed-1b}
+      # Vector dimension for the Milvus collection schema; must match the
+      # embedding model (nemotron-3.5-embed-1b=2048)
+      - NIM_EMBED_DIM=${NIM_EMBED_DIM:-2048}
       # Set to "true" to force re-seeding even if data exists
       # - FORCE_RESEED=false
     depends_on:

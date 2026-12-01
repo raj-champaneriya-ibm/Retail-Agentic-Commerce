@@ -6,14 +6,14 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.128.0",
+    "fastapi==0.133.0",
     "uvicorn[standard]==0.40.0",
     "sqlmodel==0.0.31",
     "pydantic==2.12.5",
-    "pydantic-settings==2.12.0",
-    "python-dotenv==1.2.1",
+    "pydantic-settings==2.14.2",
+    "python-dotenv==1.2.2",
     "httpx==0.28.1",
-    "mcp==1.26.0",
+    "mcp==1.30.0",
     "pymilvus==2.6.7",
     "a2a-sdk[http-server]==0.3.22",
 ]
@@ -77,5 +77,9 @@ pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
-[tool.uv] 
+[tool.uv]
 managed = true
+constraint-dependencies = [
+    "click>=8.3.3",
+    "cryptography>=50.0.0",
+]

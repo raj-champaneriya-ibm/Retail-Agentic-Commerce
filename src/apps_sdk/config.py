@@ -35,7 +35,7 @@ class AppsSdkSettings(BaseSettings):
     # App metadata
     app_name: str = "ACP Merchant Widget"
     app_version: str = "0.1.0"
-    debug: bool = True
+    debug: bool = False
 
     # Server config
     mcp_server_port: int = 2091
@@ -46,13 +46,10 @@ class AppsSdkSettings(BaseSettings):
     recommendation_agent_url: str = "http://localhost:8004"
     search_agent_url: str = "http://localhost:8005"
 
-    # Search tuning
-    # Minimum similarity score required to keep a search result.
-    # Similarity is computed from the vector distance returned by Milvus.
-    search_min_similarity: float = 0.35
-    # Maximum distance allowed from vector search results.
-    # Lower values are stricter; set to 0 to disable distance filtering.
-    search_distance_cutoff: float = 1.4
+    # Minimum similarity corresponding to the default L2 distance cutoff: 1/(1+2.0).
+    search_min_similarity: float = 0.33
+    # Max distance to keep a result (0 = off).
+    search_distance_cutoff: float = 2.0
 
     # API keys for calling merchant and PSP services
     merchant_api_key: str = "merchant-api-key-12345"

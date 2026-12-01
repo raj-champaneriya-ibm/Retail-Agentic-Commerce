@@ -14,7 +14,7 @@ Deep context and diagnostic examples live in `docs/agent-playbook.md`.
 Use this sequence for every task:
 1. Read this file once.
 2. Identify task type and read required specs/docs before coding.
-3. Read mandatory skill files in `.cursor/skills/`.
+3. Read mandatory skill files in `skills/` or `.agents/skills/`.
 4. Implement minimal, spec-aligned changes.
 5. Run required verification and report evidence.
 
@@ -31,7 +31,6 @@ This project implements ACP/UCP flows with strict architecture contracts. Do not
 | ACP endpoints, checkout, delegation, webhooks | `docs/specs/acp-spec.md` |
 | UCP flows, discovery, A2A transport | `docs/specs/ucp-spec.md` |
 | Apps SDK MCP tools and widget behavior | `docs/specs/apps-sdk-spec.md` |
-| NAT agent config/orchestration | `docs/NEMO_AGENT_TOOLKIT_DOCUMENTATION.md` |
 | Agent integration details | `src/agents/README.md` |
 | System architecture and data flow | `docs/architecture.md` |
 | Feature-specific behavior | `docs/features/index.md` and `docs/features/feature-XX-*.md` |
@@ -67,10 +66,10 @@ Validate:
 - Tool input/output schema contracts
 - Widget state and event handling
 - Merchant API integration boundaries
-- NAT integration behavior
+- Commerce agent integration behavior
 
-#### NeMo Agent Toolkit Documentation (`docs/NEMO_AGENT_TOOLKIT_DOCUMENTATION.md`)
-Use when working on NAT YAML configs, multi-agent orchestration, tool registration, and `nat run`/`nat serve` workflows.
+#### Commerce Agents (`src/agents/README.md`)
+Use when working on model configuration, recommendation orchestration, retrieval, and the agent HTTP contract.
 
 ### Documentation-First Checklist
 
@@ -103,16 +102,22 @@ Before finalizing documentation changes, run this check and ensure it returns no
 rg -n -e '/Users/[A-Za-z0-9._-]+/' -e '/home/[A-Za-z0-9._-]+/' -e '\\\\Users\\\\[A-Za-z0-9._-]+\\\\' AGENTS.md src docs
 ```
 
-## Cursor Skills (Mandatory)
+## Codex Skills (Mandatory)
 
-Before changing code, read:
-- `.cursor/skills/features/SKILL.md` for Python backend standards
-- `.cursor/skills/ui/SKILL.md` for frontend standards
-- `.cursor/skills/pre-commit-analysis/SKILL.md` for pre-commit validation
+Canonical repo skills live in `skills/`. Codex discovery shims live in `.agents/skills/`.
+
+Before changing code, read the relevant canonical skill:
+- `skills/features/SKILL.md` for Python backend standards
+- `skills/ui/SKILL.md` for frontend standards
+- `skills/pre-commit-analysis/SKILL.md` for pre-commit validation
 
 ### Setup Skill
 
-Trigger: **"setup"** or **"install"** — launches the full Docker deployment with public NIM endpoints. See `.cursor/skills/setup/SKILL.md`.
+Trigger: **"setup"** or **"install"** - launches the full Docker deployment with public NIM endpoints. See `skills/setup/SKILL.md`.
+
+### CVE Remediation Skill
+
+Trigger: dependency vulnerability, CVE, BDSA, GHSA, OSV, Dependabot, Black Duck, Snyk, npm, PyPI, or package advisory remediation. See `skills/cve-remediation/SKILL.md`.
 
 ## Project Overview
 
@@ -150,11 +155,9 @@ Frontend:
 - Protocol logs: `src/ui/hooks/useACPLog.tsx`, `src/ui/hooks/useAgentActivityLog.tsx`
 - API client: `src/ui/lib/api-client.ts`
 
-Agent configs:
-- `src/agents/configs/promotion.yml`
-- `src/agents/configs/post-purchase.yml`
-- `src/agents/configs/recommendation.yml`
-- `src/agents/configs/search.yml`
+Agents:
+- Workflows: `src/agents/commerce_agents/`
+- Agent configs: `src/agents/commerce_agents/configs/`
 
 ## Runtime Commands (Canonical)
 
@@ -185,22 +188,13 @@ pnpm install
 pnpm dev  # port 3001
 ```
 
-### NAT agents
+### Commerce agents
 ```bash
-cd src/agents
-uv pip install -e ".[dev]"
-
-# Promotion agent (port 8002)
-nat serve --config_file configs/promotion.yml --port 8002
-
-# Post-purchase agent (port 8003)
-nat serve --config_file configs/post-purchase.yml --port 8003
-
-# Recommendation agent (port 8004)
-nat serve --config_file configs/recommendation.yml --port 8004
-
-# Search agent (port 8005)
-nat serve --config_file configs/search.yml --port 8005
+# Run each command in a separate terminal from the repository root.
+uv run --project src/agents --frozen --env-file .env python -m commerce_agents promotion --port 8002
+uv run --project src/agents --frozen --env-file .env python -m commerce_agents post-purchase --port 8003
+uv run --project src/agents --frozen --env-file .env python -m commerce_agents recommendation --port 8004
+uv run --project src/agents --frozen --env-file .env python -m commerce_agents search --port 8005
 ```
 
 ### Health checks
@@ -210,14 +204,14 @@ curl http://localhost:8000/health
 curl http://localhost:8001/health
 curl http://localhost:2091/health
 
-# NAT agents (when running locally)
+# Commerce agents (when running locally)
 curl http://localhost:8002/health
 curl http://localhost:8003/health
 curl http://localhost:8004/health
 curl http://localhost:8005/health
 ```
 
-For full Docker deployment, NAT agents are internal-only by default. Check from the merchant container:
+For full Docker deployment, commerce agents are internal-only by default. Check from the merchant container:
 
 ```bash
 docker compose -f docker-compose.infra.yml -f docker-compose.yml exec merchant \
